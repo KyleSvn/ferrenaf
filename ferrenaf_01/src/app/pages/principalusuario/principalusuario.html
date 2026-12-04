@@ -1,0 +1,170 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Usuarios
+    @if (verHistorial()) {
+    <span class="badge text-bg-secondary ms-2">Historial de eliminados</span>
+    }
+  </h4>
+  <div>
+    @if (esAdmin) {
+    <button type="button" class="btn btn-outline-secondary me-2" (click)="alternarHistorial()">
+      {{ verHistorial() ? 'Volver a la lista' : 'Ver historial' }}
+    </button>
+    @if (!verHistorial()) {
+    <button type="button" class="btn btn-success" (click)="nuevo()">+ Nuevo usuario</button>
+    }
+    }
+  </div>
+</div>
+
+@if (mensaje()) {
+<div class="alert alert-success py-2">{{ mensaje() }}</div>
+}
+@if (error() && !mostrarForm()) {
+<div class="alert alert-danger py-2">{{ error() }}</div>
+}
+
+@if (mostrarForm()) {
+<div class="card mb-4 shadow-sm">
+  <div class="card-header py-3">
+    <h5 class="mb-0">{{ editandoId() === null ? 'Nuevo usuario' : 'Editar usuario' }}</h5>
+  </div>
+
+  <form (ngSubmit)="guardar()">
+    <div class="card-body p-4">
+      <fieldset>
+        <legend class="fs-6 fw-semibold mb-3">Identificación</legend>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="ftipodoc">Tipo de documento</label>
+            <select id="ftipodoc" name="ftipodoc" class="form-select" [(ngModel)]="tipoDocumento">
+              <option value="DNI">DNI</option>
+              <option value="RUC">RUC</option>
+              <option value="CE">Carné de extranjería (CE)</option>
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="fnumdoc">Número de documento</label>
+            <input id="fnumdoc" name="fnumdoc" type="text" class="form-control"
+                   [attr.inputmode]="tipoDocumento === 'CE' ? null : 'numeric'" [(ngModel)]="numeroDocumento">
+          </div>
+          @if (tipoDocumento === 'RUC') {
+            <div class="col-12">
+              <label class="form-label" for="frazon">Razón social</label>
+              <input id="frazon" name="frazon" type="text" class="form-control" [(ngModel)]="razonSocial">
+            </div>
+          }
+          <div class="col-md-6">
+            <label class="form-label" for="fnombres">Nombres</label>
+            <input id="fnombres" name="fnombres" type="text" class="form-control" [(ngModel)]="nombres">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="fapellidos">Apellidos</label>
+            <input id="fapellidos" name="fapellidos" type="text" class="form-control" [(ngModel)]="apellidos">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="mt-4 pt-3 border-top">
+        <legend class="fs-6 fw-semibold mb-3">Contacto</legend>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="fcorreo">Correo electrónico</label>
+            <input id="fcorreo" name="fcorreo" type="email" class="form-control" [(ngModel)]="correo">
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="ftelefono">Teléfono</label>
+            <input id="ftelefono" name="ftelefono" type="tel" class="form-control" [(ngModel)]="telefono">
+          </div>
+        </div>
+      </fieldset>
+
+      <fieldset class="mt-4 pt-3 border-top">
+        <legend class="fs-6 fw-semibold mb-3">Acceso a la cuenta</legend>
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label" for="frol">Rol</label>
+            <select id="frol" name="frol" class="form-select" [(ngModel)]="rolId">
+              <option [ngValue]="null">Selecciona un rol</option>
+              @for (o of roles(); track o.id) {
+                <option [ngValue]="o.id">{{ o.nombre }}</option>
+              }
+            </select>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label" for="fpassword">Contraseña</label>
+            <input id="fpassword" name="fpassword" type="password" class="form-control"
+                   [(ngModel)]="password" autocomplete="new-password"
+                   [attr.aria-describedby]="editandoId() !== null ? 'fpassword-ayuda' : null">
+            @if (editandoId() !== null) {
+              <div id="fpassword-ayuda" class="form-text">Déjala en blanco para conservar la contraseña actual.</div>
+            }
+          </div>
+          <div class="col-12">
+            <div class="form-check">
+              <input id="festado" name="festado" type="checkbox" class="form-check-input" [(ngModel)]="estado">
+              <label class="form-check-label" for="festado">Cuenta activa</label>
+            </div>
+          </div>
+        </div>
+      </fieldset>
+
+      @if (error()) {
+        <div class="alert alert-danger mt-3 mb-0" role="alert">{{ error() }}</div>
+      }
+    </div>
+
+    <div class="card-footer d-flex justify-content-end gap-2 px-4 py-3">
+      <button type="button" class="btn btn-outline-secondary" (click)="cancelar()">Cancelar</button>
+      <button type="submit" class="btn btn-primary">{{ editandoId() === null ? 'Guardar usuario' : 'Guardar cambios' }}</button>
+    </div>
+  </form>
+</div>
+}
+
+<div class="card mb-3">
+  <div class="card-header">Búsqueda</div>
+  <div class="card-body">
+    <label for="tbuscar">Ingrese nombre o correo</label>
+    <input #tbuscar type="text" id="tbuscar" class="form-control" (keyup.enter)="buscar(tbuscar.value)">
+  </div>
+  <div class="card-footer">
+    <input type="button" value="Buscar" class="btn btn-primary" (click)="buscar(tbuscar.value)">
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Usuarios</div>
+  <div class="card-body">
+    <table class="table table-primary">
+      <thead>
+        <tr><th>Id</th><th>Rol</th><th>Correo</th><th>Teléfono</th><th>Documento</th><th>Nombre / Razón social</th><th>Estado</th>@if (verHistorial()) {<th>Eliminado el</th>}@if (esAdmin) {<th>Acciones</th>}</tr>
+      </thead>
+      <tbody>
+        @for (item of listado(); track item.id) {
+        <tr>
+          <td>{{ item.id }}</td>
+          <td>{{ item.rol.nombre }}</td>
+          <td>{{ item.correo }}</td>
+          <td>{{ item.telefono }}</td>
+          <td>{{ item.tipoDocumento }} {{ item.numeroDocumento }}</td>
+          <td>{{ item.nombres }} {{ item.apellidos }} {{ item.razonSocial }}</td>
+          <td>{{ item.estado ? 'Activo' : 'Inactivo' }}</td>
+          @if (verHistorial()) {
+          <td>{{ item.fechaEliminacion?.replace('T', ' ').substring(0, 16) }}</td>
+          }
+          @if (esAdmin) {
+          <td>
+            @if (verHistorial()) {
+            <button type="button" class="btn btn-sm btn-outline-success" (click)="restaurar(item)">Restaurar</button>
+            } @else {
+            <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="editar(item)">Editar</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminar(item)">Eliminar</button>
+            }
+          </td>
+          }
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

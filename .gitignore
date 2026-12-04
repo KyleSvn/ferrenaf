@@ -1,0 +1,13 @@
+.env
+.env.*
+*.dpapi
+*.pem
+*.key
+*.p12
+*.jks
+*.log
+node_modules/
+target/
+dist/
+.angular/
+uploads/

@@ -1,0 +1,66 @@
+<div class="pago-contenedor">
+  <a class="pago-volver" routerLink="/cliente/pdf-cotizaciones">← Volver a cotizaciones</a>
+  <section class="pago-tarjeta" aria-labelledby="pago-titulo">
+    <header class="pago-cabecera">
+      <span class="pago-marca">Ferreñaf</span>
+      <span class="pago-etiqueta">Demo</span>
+    </header>
+    <div class="pago-cuerpo">
+      <h1 id="pago-titulo">Pago de cotización</h1>
+      @if (cargando()) { <p role="status">Cargando el formulario…</p> }
+      @if (error()) { <p class="alert alert-danger" role="alert">{{ error() }}</p> }
+      @if (intento(); as datos) {
+        <p class="pago-referencia">Cotización #{{ id }}</p>
+        <p class="pago-total">S/ {{ datos.pago.monto.toFixed(2) }}</p>
+        @if (datos.pago.estado === 'PAGADO') {
+          <div class="pago-resultado" role="status">
+            <strong>Pago confirmado</strong>
+            <p>El administrador ya puede programar la visita.</p>
+          </div>
+        } @else if (datos.pago.proveedor === 'SIMULADOR') {
+          <form class="pago-acciones" (submit)="$event.preventDefault(); simular('PAGADO')">
+            <button type="submit" class="btn pago-boton" [disabled]="enviando()">Confirmar pago</button>
+            <button type="button" class="btn btn-outline-secondary" [disabled]="enviando()" (click)="simular('RECHAZADO')">Registrar rechazo</button>
+          </form>
+          @if (datos.pago.estado === 'RECHAZADO') { <p class="pago-rechazo mt-2" role="status">Pago rechazado.</p> }
+          <p class="pago-nota">Demostración local sin cobros.</p>
+        } @else {
+          <p class="pago-nota mb-2">Mercado Pago Checkout API. Usa únicamente una tarjeta ficticia.</p>
+          @if (datos.pago.estado === 'RECHAZADO') {
+            <p class="pago-rechazo" role="status">Pago rechazado o intento vencido.</p>
+            <button type="button" class="btn pago-boton" [disabled]="cargando() || enviando()" (click)="abrir()">Volver a intentar</button>
+          } @else {
+            <button type="button" class="btn btn-outline-secondary" [disabled]="cargando() || enviando()" (click)="verificar()">Consultar estado del pago</button>
+          }
+        }
+      } @else if (!cargando()) {
+        <button type="button" class="btn pago-boton" (click)="abrir()">Volver a intentar</button>
+      }
+      @if (intento(); as datos) {
+        <div class="text-start mt-3">
+          <div class="form-check">
+            <input id="activar-comprobante" type="checkbox" class="form-check-input"
+                   [(ngModel)]="deseaComprobante" [disabled]="enviando() || enviandoCorreo()">
+            <label for="activar-comprobante" class="form-check-label">Enviarme el comprobante por correo</label>
+          </div>
+          @if (deseaComprobante) {
+            <form class="mt-2" (ngSubmit)="enviarComprobante()" ngNativeValidate>
+              <label for="correo-comprobante" class="form-label">Correo del comprobante</label>
+              <input id="correo-comprobante" name="correoComprobante" type="email" required maxlength="254"
+                     [(ngModel)]="correoComprobante" class="form-control" autocomplete="email"
+                     [disabled]="enviando() || enviandoCorreo()">
+              @if (datos.pago.estado === 'PAGADO') {
+                <button class="btn btn-outline-secondary mt-2" type="submit" [disabled]="enviando() || enviandoCorreo()">
+                  {{ enviandoCorreo() ? 'Enviando…' : 'Enviar comprobante' }}
+                </button>
+              }
+              @if (estadoCorreo()) { <p class="mt-2 mb-0" role="status">{{ estadoCorreo() }}</p> }
+            </form>
+          }
+        </div>
+      }
+      <div #contenedor id="mercado-pago-tarjeta-prueba" class="text-start mt-3"
+           [hidden]="intento()?.pago.proveedor !== 'MERCADO_PAGO_API' || intento()?.pago.estado !== 'PENDIENTE'"></div>
+    </div>
+  </section>
+</div>

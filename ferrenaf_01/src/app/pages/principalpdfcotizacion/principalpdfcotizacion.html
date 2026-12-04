@@ -1,0 +1,118 @@
+<div class="mb-3">
+  <h4 class="mb-1">Apartado de cotización</h4>
+  @if (rol === 'CLIENTE') {
+    <div class="text-muted">Abrelo para revisarlo, descárgalo o guarda una copia en el sistema.</div>
+  } @else {
+    <div class="text-muted">Genera el PDF de cada cotización: ábrelo para revisarlo, descárgalo o guarda una copia en el sistema.</div>
+  }
+</div>
+
+@if (mensaje()) {
+<div class="alert alert-success py-2" role="status">{{ mensaje() }}</div>
+}
+@if (error()) {
+<div class="alert alert-danger py-2" role="alert">{{ error() }}</div>
+}
+
+<div class="card mb-3">
+  <div class="card-header">Búsqueda</div>
+  <div class="card-body">
+    <label for="tbuscar">Ingrese número, cliente o estado</label>
+    <input #tbuscar type="text" id="tbuscar" class="form-control" (keyup.enter)="buscar(tbuscar.value)">
+  </div>
+  <div class="card-footer">
+    <input type="button" value="Buscar" class="btn btn-primary" (click)="buscar(tbuscar.value)">
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Cotizaciones</div>
+  <div class="card-body">
+    <table class="table table-primary align-middle">
+      <thead>
+        <tr>
+          <th>N.º</th>
+          <th>Cliente</th>
+          <th>Servicio</th>
+          <th>Fecha</th>
+          <th>Total (S/)</th>
+          <th>Estado</th>
+          <th>Pago</th>
+          <th>Copia guardada</th>
+          <th>Acciones</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (item of listado(); track item.id) {
+        <tr>
+          <td>{{ numero(item) }}</td>
+          <td>{{ cliente(item) }}</td>
+          <td>{{ item.solicitud.descripcionServicio?.substring(0, 40) }}</td>
+          <td>{{ item.fechaGeneracion?.substring(0, 10) }}</td>
+          <td>{{ item.precioFinal?.toFixed(2) }}</td>
+          <td>{{ item.estado }}</td>
+          <td>
+            @if (item.pagoPrueba?.estado === 'PAGADO') {
+              <span class="badge text-bg-success">Pago confirmado</span>
+            } @else if (item.pagoPrueba?.estado === 'RECHAZADO') {
+              <span class="badge text-bg-danger">Rechazado</span>
+            } @else if (item.pagoPrueba?.estado === 'PENDIENTE') {
+              <span class="badge text-bg-warning">Pendiente</span>
+            } @else {
+              <span class="text-muted">—</span>
+            }
+          </td>
+          <td>
+            @if (item.urlPdfGenerado) {
+            <a [href]="enlace(item.urlPdfGenerado)" target="_blank" rel="noopener">Ver PDF</a>
+            } @else {
+            <span class="text-muted">-</span>
+            }
+          </td>
+          <td class="text-nowrap">
+            <button type="button" class="btn btn-sm btn-outline-primary me-1" [disabled]="ocupadoId() === item.id" (click)="vistaPrevia(item)">Vista previa</button>
+            <button type="button" class="btn btn-sm btn-primary me-1" [disabled]="ocupadoId() === item.id" (click)="descargar(item)">
+              {{ ocupadoId() === item.id ? 'Generando...' : 'Descargar PDF' }}
+            </button>
+
+            @if (rol === 'CLIENTE' && item.estado === 'PENDIENTE') {
+              <button type="button" class="btn btn-sm btn-success me-1" [disabled]="ocupadoId() !== null"
+                      (click)="solicitarAprobacion(item)">Aprobar cotización</button>
+            }
+            @if (rol === 'CLIENTE' && item.estado === 'APROBADA' && item.fechaAprobacion
+                && item.solicitud.estado === 'EN_PROCESO' && (item.precioFinal ?? 0) > 0
+                && item.pagoPrueba?.estado !== 'PAGADO') {
+              <a class="btn btn-sm btn-success me-1" [routerLink]="['/cliente', 'pago-de-prueba', item.id]">
+                {{ item.pagoPrueba ? 'Continuar pago' : 'Pagar' }}
+              </a>
+            } @else if (rol === 'CLIENTE' && item.pagoPrueba?.estado === 'PAGADO') {
+              <a class="btn btn-sm btn-outline-secondary me-1" [routerLink]="['/cliente', 'pago-de-prueba', item.id]">Comprobante de pago</a>
+            }
+            @if (puedeGuardar) {
+            <button type="button" class="btn btn-sm btn-outline-secondary" [disabled]="ocupadoId() === item.id" (click)="guardarCopia(item)">Guardar copia</button>
+            }
+          </td>
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<dialog #dialogoAprobacion class="dialogo-aprobacion" aria-labelledby="titulo-aprobacion">
+  <h5 id="titulo-aprobacion">Aprobar cotización</h5>
+  @if (cotizacionPorAprobar(); as item) {
+    <p>¿Confirmas la cotización {{ numero(item) }} por S/ {{ item.precioFinal?.toFixed(2) }}?</p>
+  }
+  <form method="dialog" class="d-flex justify-content-end gap-2">
+    <button type="submit" class="btn btn-outline-secondary" autofocus>Cancelar</button>
+    <button type="button" class="btn btn-success" (click)="aprobar()">Aprobar</button>
+  </form>
+</dialog>
+
+@if (avisoAprobacion()) {
+  <div class="aviso-aprobacion alert alert-success d-flex align-items-center gap-3">
+    <span role="status">{{ avisoAprobacion() }}</span>
+    <button type="button" class="btn-close" aria-label="Cerrar aviso" (click)="avisoAprobacion.set('')"></button>
+  </div>
+}

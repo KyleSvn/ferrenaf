@@ -1,0 +1,34 @@
+<label class="form-label" for="fdireccionmapa">Dirección del servicio</label>
+<div class="input-group mb-2">
+  <input id="fdireccionmapa" name="fdireccionmapa" type="text" class="form-control"
+         [ngModel]="direccion()" (ngModelChange)="direccion.set($event)"
+         (keydown.enter)="buscar(); $event.preventDefault()"
+         placeholder="Ej.: Av. Arequipa 1234, Lince">
+  @if (listo()) {
+  <button type="button" class="btn btn-outline-primary" [disabled]="buscando()" (click)="buscar()">
+    {{ buscando() ? 'Buscando...' : 'Buscar en el mapa' }}
+  </button>
+  <button type="button" class="btn btn-outline-secondary" (click)="usarMiUbicacion()">Mi ubicación</button>
+  }
+</div>
+
+@if (mensaje()) {
+<div class="alert alert-warning py-2">{{ mensaje() }}</div>
+}
+
+<div #mapa class="mapa" [class.d-none]="!mapaVisible()"></div>
+
+@if (listo()) {
+<div class="form-text">
+  Escribe la dirección (con el distrito) y pulsa <strong>Buscar en el mapa</strong>, o haz clic en el mapa / arrastra el marcador para fijar el punto exacto.
+</div>
+}
+
+@if (latitud() !== null && longitud() !== null) {
+<div class="mt-1 small text-success">
+  ✔ Ubicación fijada ({{ latitud() }}, {{ longitud() }}) —
+  <a [href]="'https://www.google.com/maps?q=' + latitud() + ',' + longitud()" target="_blank" rel="noopener">abrir en Google Maps</a>
+</div>
+} @else if (listo()) {
+<div class="mt-1 small text-danger">Aún no se ha fijado la ubicación en el mapa.</div>
+}

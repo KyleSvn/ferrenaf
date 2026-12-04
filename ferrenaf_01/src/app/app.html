@@ -1,0 +1,64 @@
+@if (sesion(); as s) {
+<header class="topbar navbar navbar-dark bg-dark px-3">
+  <div class="d-flex align-items-center">
+    <button type="button" class="btn btn-outline-light btn-menu me-3" (click)="alternarMenu()"
+            [attr.aria-expanded]="menuAbierto()" aria-label="Abrir o cerrar el menú">
+      <span class="icono">☰</span>
+      <span class="d-none d-sm-inline ms-1">Menú</span>
+    </button>
+    <span class="navbar-brand mb-0">Ferrenaf
+      <small class="text-secondary d-none d-md-inline">· {{ titulo() }}</small>
+    </span>
+  </div>
+
+  <div class="d-flex align-items-center">
+    <span class="text-light me-3 d-none d-md-inline">{{ s.nombre }}</span>
+    <button type="button" class="btn btn-outline-light btn-sm" (click)="cerrarSesion()">Cerrar sesión</button>
+  </div>
+</header>
+
+<!-- Menú lateral. Para agregar o quitar una opción, edita las líneas del rol -->
+<aside class="sidebar" [class.abierto]="menuAbierto()">
+  <div class="sidebar-usuario">
+    <div class="fw-bold">{{ s.nombre }}</div>
+    <div class="small text-secondary">{{ titulo() }}</div>
+  </div>
+  <nav>
+    <ul class="list-unstyled mb-0 py-2">
+        @switch (rol()) {
+        @case ('ADMIN') {
+          <li><a class="menu-link" routerLink="/admin/roles" routerLinkActive="activo">Roles</a></li>
+          <li><a class="menu-link" routerLink="/admin/usuarios" routerLinkActive="activo">Usuarios</a></li>
+          <li><a class="menu-link" routerLink="/admin/categorias-recurso" routerLinkActive="activo">Categorías de recurso</a></li>
+          <li><a class="menu-link" routerLink="/admin/recursos" routerLinkActive="activo">Recursos</a></li>
+          <li><a class="menu-link" routerLink="/admin/visitas-recursos" routerLinkActive="activo">Recursos por visita</a></li>
+          <li class="menu-separador" aria-hidden="true"></li>
+          <li><a class="menu-link" routerLink="/admin/solicitudes" routerLinkActive="activo">Solicitudes</a></li>
+          <li><a class="menu-link" routerLink="/admin/cotizaciones" routerLinkActive="activo">Cotizaciones</a></li>
+          <li><a class="menu-link" routerLink="/admin/visitas-tecnicas" routerLinkActive="activo">Visitas técnicas</a></li>
+          <li><a class="menu-link" routerLink="/admin/visitas-evidencias" routerLinkActive="activo">Evidencias de visita</a></li>
+          <li><a class="menu-link" routerLink="/admin/pdf-cotizaciones" routerLinkActive="activo">PDF de cotizaciones</a></li>
+        }
+        @case ('TECNICO') {
+          <li><a class="menu-link" routerLink="/tecnico/visitas-tecnicas" routerLinkActive="activo">Visitas técnicas</a></li>
+          <li><a class="menu-link" routerLink="/tecnico/visitas-recursos" routerLinkActive="activo">Recursos por visita</a></li>
+          <li><a class="menu-link" routerLink="/tecnico/visitas-evidencias" routerLinkActive="activo">Evidencias de visita</a></li>
+          <li><a class="menu-link" routerLink="/tecnico/recursos" routerLinkActive="activo">Recursos</a></li>
+        }
+        @case ('CLIENTE') {
+          <li><a class="menu-link" routerLink="/cliente/solicitudes" routerLinkActive="activo">Solicitudes</a></li>
+          <li><a class="menu-link" routerLink="/cliente/pdf-cotizaciones" routerLinkActive="activo">PDF de cotizaciones</a></li>
+        }
+        }
+    </ul>
+  </nav>
+</aside>
+
+@if (menuAbierto()) {
+<div class="backdrop" (click)="cerrarMenu()"></div>
+}
+}
+
+<main [class.contenido]="sesion() !== null" [class.con-menu]="sesion() !== null && menuAbierto()">
+  <router-outlet />
+</main>

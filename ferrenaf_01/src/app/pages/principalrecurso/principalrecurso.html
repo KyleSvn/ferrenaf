@@ -1,0 +1,114 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Recursos
+    @if (verHistorial()) {
+    <span class="badge text-bg-secondary ms-2">Historial de eliminados</span>
+    }
+  </h4>
+  <div>
+    @if (esAdmin) {
+    <button type="button" class="btn btn-outline-secondary me-2" (click)="alternarHistorial()">
+      {{ verHistorial() ? 'Volver a la lista' : 'Ver historial' }}
+    </button>
+    @if (!verHistorial()) {
+    <button type="button" class="btn btn-success" (click)="nuevo()">+ Nuevo recurso</button>
+    }
+    }
+  </div>
+</div>
+
+@if (mensaje()) {
+<div class="alert alert-success py-2">{{ mensaje() }}</div>
+}
+@if (error()) {
+<div class="alert alert-danger py-2">{{ error() }}</div>
+}
+
+@if (mostrarForm()) {
+<div class="card mb-3 border-success">
+  <div class="card-header">{{ editandoId() === null ? 'Nuevo recurso' : 'Editar recurso' }}</div>
+  <form (ngSubmit)="guardar()">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          <label class="form-label" for="fcategoria">Categoría</label>
+          <select id="fcategoria" name="fcategoria" class="form-select" [(ngModel)]="categoriaId">
+            <option [ngValue]="null">-- Selecciona --</option>
+            @for (o of categorias(); track o.id) {
+            <option [ngValue]="o.id">{{ o.nombre }}</option>
+            }
+          </select>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="fnombre">Nombre</label>
+          <input id="fnombre" name="fnombre" type="text" class="form-control" [(ngModel)]="nombre" >
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="funidad">Unidad de medida</label>
+          <input id="funidad" name="funidad" type="text" class="form-control" [(ngModel)]="unidadMedida" placeholder="Ej.: unidad, metro, kg">
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="fcosto">Costo unitario de referencia</label>
+          <input id="fcosto" name="fcosto" type="number" class="form-control" [(ngModel)]="costo" step="0.01" min="0">
+        </div>
+        <div class="col-md-6 d-flex align-items-end">
+          <div class="form-check">
+            <input id="festado" name="festado" type="checkbox" class="form-check-input" [(ngModel)]="estado">
+            <label class="form-check-label" for="festado">Activo</label>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <button type="submit" class="btn btn-primary me-2">Guardar</button>
+      <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+    </div>
+  </form>
+</div>
+}
+
+<div class="card mb-3">
+  <div class="card-header">Búsqueda</div>
+  <div class="card-body">
+    <label for="tbuscar">Ingrese nombre</label>
+    <input #tbuscar type="text" id="tbuscar" class="form-control" (keyup.enter)="buscar(tbuscar.value)">
+  </div>
+  <div class="card-footer">
+    <input type="button" value="Buscar" class="btn btn-primary" (click)="buscar(tbuscar.value)">
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Recursos</div>
+  <div class="card-body">
+    <table class="table table-primary">
+      <thead>
+        <tr><th>Id</th><th>Categoría</th><th>Nombre</th><th>Unidad</th><th>Costo ref.</th><th>Estado</th>@if (verHistorial()) {<th>Eliminado el</th>}@if (esAdmin) {<th>Acciones</th>}</tr>
+      </thead>
+      <tbody>
+        @for (item of listado(); track item.id) {
+        <tr>
+          <td>{{ item.id }}</td>
+          <td>{{ item.categoria.nombre }}</td>
+          <td>{{ item.nombre }}</td>
+          <td>{{ item.unidadMedida }}</td>
+          <td>{{ item.costoUnitarioRef }}</td>
+          <td>{{ item.estado ? 'Activo' : 'Inactivo' }}</td>
+          @if (verHistorial()) {
+          <td>{{ item.fechaEliminacion?.replace('T', ' ').substring(0, 16) }}</td>
+          }
+          @if (esAdmin) {
+          <td>
+            @if (verHistorial()) {
+            <button type="button" class="btn btn-sm btn-outline-success" (click)="restaurar(item)">Restaurar</button>
+            } @else {
+            <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="editar(item)">Editar</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminar(item)">Eliminar</button>
+            }
+          </td>
+          }
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

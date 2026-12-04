@@ -1,0 +1,95 @@
+<div class="registro-page">
+  <div class="card registro-card shadow">
+    <div class="card-body p-4">
+      <h2 class="text-center mb-1">Crear cuenta</h2>
+      <p class="text-center text-muted mb-4">Regístrate para solicitar servicios y ver tus cotizaciones</p>
+
+      <form (ngSubmit)="registrar()">
+        <div class="row g-3">
+          <div class="col-md-4">
+            <label for="tipo" class="form-label">Documento</label>
+            <select id="tipo" name="tipo" class="form-select" [ngModel]="tipoDocumento" (ngModelChange)="cambiarDocumento($event, numeroDocumento)">
+              <option value="DNI">DNI</option>
+              <option value="RUC">RUC (empresa)</option>
+              <option value="CE">Carné de extranjería</option>
+            </select>
+          </div>
+          <div class="col-md-8">
+            <label for="numero" class="form-label">Número de documento</label>
+            <input id="numero" name="numero" type="text" class="form-control" [ngModel]="numeroDocumento" (ngModelChange)="cambiarDocumento(tipoDocumento, $event)" [attr.inputmode]="tipoDocumento === 'CE' ? null : 'numeric'"
+                   [placeholder]="tipoDocumento === 'DNI' ? '8 dígitos' : tipoDocumento === 'RUC' ? '11 dígitos' : 'De 8 a 12 caracteres'">
+          </div>
+
+          @if (tipoDocumento === 'DNI' || esEmpresa) {
+          <div class="col-12">
+            <div class="form-check">
+              <input id="autoriza-documento" name="autorizaDocumento" type="checkbox" class="form-check-input"
+                     [ngModel]="autorizaConsultaDocumento" (ngModelChange)="cambiarAutorizacionDocumento($event)">
+              <label for="autoriza-documento" class="form-check-label">
+                autorizo a Ferreñaf el tratamiento de mis datos para gestionar mi perfil.
+              </label>
+            </div>
+            <div class="form-text" role="status">
+              {{ consultandoDocumento() ? 'Consultando ' + tipoDocumento + '…' : estadoDocumento() }}
+            </div>
+          </div>
+          }
+
+          @if (esEmpresa) {
+          <div class="col-12">
+            <label for="razon" class="form-label">Razón social</label>
+            <input id="razon" name="razon" type="text" class="form-control" [(ngModel)]="razonSocial">
+          </div>
+          } @else {
+          <div class="col-md-6">
+            <label for="nombres" class="form-label">Nombres</label>
+            <input id="nombres" name="nombres" type="text" class="form-control" [(ngModel)]="nombres">
+          </div>
+          <div class="col-md-6">
+            <label for="apellidos" class="form-label">Apellidos</label>
+            <input id="apellidos" name="apellidos" type="text" class="form-control" [(ngModel)]="apellidos">
+          </div>
+          }
+
+          <div class="col-md-7">
+            <label for="correo" class="form-label">Correo</label>
+            <input id="correo" name="correo" type="email" class="form-control" [(ngModel)]="correo" placeholder="tucorreo@ejemplo.com">
+          </div>
+          <div class="col-md-5">
+            <label for="telefono" class="form-label">Teléfono</label>
+            <input id="telefono" name="telefono" type="tel" class="form-control" [(ngModel)]="telefono" placeholder="987654321">
+          </div>
+
+          <div class="col-md-6">
+            <label for="password" class="form-label">Contraseña</label>
+            <input id="password" name="password" [type]="verClave() ? 'text' : 'password'" class="form-control"
+                   [(ngModel)]="password" autocomplete="new-password" placeholder="Mínimo 8 caracteres">
+          </div>
+          <div class="col-md-6">
+            <label for="confirmacion" class="form-label">Repite la contraseña</label>
+            <input id="confirmacion" name="confirmacion" [type]="verClave() ? 'text' : 'password'" class="form-control"
+                   [(ngModel)]="confirmacion" autocomplete="new-password">
+          </div>
+          <div class="col-12">
+            <div class="form-check">
+              <input id="ver" name="ver" type="checkbox" class="form-check-input" [checked]="verClave()" (change)="verClave.set(!verClave())">
+              <label for="ver" class="form-check-label">Mostrar contraseñas</label>
+            </div>
+          </div>
+        </div>
+
+        @if (error()) {
+        <div class="alert alert-danger py-2 mt-3 mb-0">{{ error() }}</div>
+        }
+
+        <button type="submit" class="btn btn-primary w-100 mt-3" [disabled]="cargando() || consultandoDocumento()">
+          {{ cargando() ? 'Creando cuenta...' : 'Crear cuenta' }}
+        </button>
+      </form>
+
+      <div class="text-center mt-3">
+        ¿Ya tienes cuenta? <a routerLink="/login">Iniciar sesión</a>
+      </div>
+    </div>
+  </div>
+</div>

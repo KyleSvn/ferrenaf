@@ -1,0 +1,116 @@
+.pago-contenedor {
+  width: min(100%, 34rem);
+  margin: 1.5rem auto 3rem;
+}
+
+.pago-volver {
+  display: inline-block;
+  margin-bottom: 1rem;
+  color: #075f59;
+  font-weight: 600;
+}
+
+.pago-tarjeta {
+  overflow: hidden;
+  border: 1px solid #cfddda;
+  border-radius: 1.2rem;
+  background: #fff;
+  color: #172622;
+  box-shadow: 0 1rem 2.75rem rgba(19, 49, 44, 0.12);
+}
+
+.pago-cabecera {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem 1.5rem;
+  background: #123b34;
+  color: #fff;
+}
+
+.pago-marca {
+  font-size: 1.15rem;
+  font-weight: 700;
+}
+
+.pago-etiqueta {
+  border-radius: 2rem;
+  padding: 0.25rem 0.65rem;
+  background: #d5f0e8;
+  color: #123b34;
+  font-size: 0.8rem;
+  font-weight: 700;
+}
+
+.pago-cuerpo {
+  padding: 1.5rem 2rem 1.8rem;
+  text-align: center;
+}
+
+.pago-cuerpo h1 {
+  margin: 0 0 0.4rem;
+  font-size: 1.45rem;
+  font-weight: 700;
+}
+
+.pago-referencia, .pago-nota {
+  color: #4a5d57;
+}
+
+.pago-referencia {
+  margin-bottom: 0.35rem;
+}
+
+.pago-total {
+  margin: 0 0 1rem;
+  color: #103b33;
+  font-size: 2.5rem;
+  font-weight: 750;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.15;
+}
+
+.pago-acciones {
+  display: flex;
+  justify-content: center;
+  gap: 0.625rem;
+  flex-wrap: wrap;
+}
+
+.pago-boton {
+  --bs-btn-bg: #086a5a;
+  --bs-btn-border-color: #086a5a;
+  --bs-btn-color: #fff;
+  --bs-btn-hover-bg: #075447;
+  --bs-btn-hover-border-color: #075447;
+  --bs-btn-hover-color: #fff;
+  --bs-btn-active-bg: #06483c;
+  --bs-btn-active-border-color: #06483c;
+  --bs-btn-active-color: #fff;
+  --bs-btn-disabled-bg: #086a5a;
+  --bs-btn-disabled-border-color: #086a5a;
+  --bs-btn-disabled-color: #fff;
+  --bs-btn-focus-shadow-rgb: 8, 106, 90;
+  font-weight: 600;
+}
+
+.pago-nota {
+  margin: 0.85rem 0 0;
+  font-size: 0.88rem;
+}
+
+.pago-resultado {
+  padding: 0.875rem;
+  border-radius: 0.75rem;
+  background: #e5f5ec;
+  color: #14513b;
+}
+
+.pago-resultado p {
+  margin: 0.25rem 0 0;
+}
+
+.pago-rechazo {
+  color: #982c34;
+}

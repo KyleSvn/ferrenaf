@@ -1,0 +1,168 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Cotizaciones
+    @if (verHistorial()) {
+    <span class="badge text-bg-secondary ms-2">Historial de eliminados</span>
+    }
+  </h4>
+  <div>
+    @if (puedeEditar) {
+    <button type="button" class="btn btn-outline-secondary me-2" (click)="alternarHistorial()">
+      {{ verHistorial() ? 'Volver a la lista' : 'Ver historial' }}
+    </button>
+    @if (!verHistorial()) {
+    <button type="button" class="btn btn-success" (click)="nuevo()">+ Nueva cotización</button>
+    }
+    }
+  </div>
+</div>
+
+@if (mensaje()) {
+<div class="alert alert-success py-2">{{ mensaje() }}</div>
+}
+@if (error()) {
+<div class="alert alert-danger py-2">{{ error() }}</div>
+}
+
+@if (mostrarForm()) {
+<div class="card mb-3 border-success">
+  <div class="card-header">{{ editandoId() === null ? 'Nueva cotización' : 'Editar cotización' }}</div>
+  <form (ngSubmit)="guardar()">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          @if (editandoId() === null) {
+            <label class="form-label" for="fsolicitudId">Solicitud en proceso</label>
+            <select id="fsolicitudId" name="fsolicitudId" class="form-select" [(ngModel)]="solicitudId">
+              <option [ngValue]="null">Selecciona una solicitud</option>
+              @for (o of solicitudes(); track o.id) {
+                <option [ngValue]="o.id">#{{ o.id }} — {{ o.descripcionServicio }}</option>
+              }
+            </select>
+            @if (solicitudes().length === 0) {
+              <div class="form-text">Marca una solicitud como En proceso para cotizarla.</div>
+            }
+          } @else {
+            <span class="form-label d-block">Solicitud</span>
+            <span>#{{ solicitudId }}</span>
+          }
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="fcostoBase">Costo base total</label>
+          <input id="fcostoBase" name="fcostoBase" type="number" min="0" step="0.01" class="form-control" [(ngModel)]="costoBase">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="fpMargen">Margen (%)</label>
+          <input id="fpMargen" name="fpMargen" type="number" min="0" step="0.01" class="form-control" [(ngModel)]="pMargen">
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="fpIgv">IGV (%)</label>
+          <input id="fpIgv" name="fpIgv" type="number" min="0" step="0.01" class="form-control" [(ngModel)]="pIgv">
+        </div>
+        @if (editandoId() !== null) {
+          <div class="col-md-6">
+            <label class="form-label" for="festado">Estado</label>
+            <select id="festado" name="festado" class="form-select" [(ngModel)]="estado">
+              <option value="PENDIENTE">Pendiente de aprobación</option>
+              <option value="RECHAZADA">Rechazada</option>
+            </select>
+          </div>
+        }
+        @if (editandoId() !== null) {
+          <div class="col-12">
+            <label class="form-label" for="furlPdf">Enlace del PDF generado</label>
+            <input id="furlPdf" name="furlPdf" type="text" class="form-control" [(ngModel)]="urlPdf">
+          </div>
+        }
+        <div class="col-md-4">
+          <label class="form-label">Monto del margen</label>
+          <input class="form-control" [value]="montoMargen.toFixed(2)" disabled>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Monto del IGV</label>
+          <input class="form-control" [value]="montoIgv.toFixed(2)" disabled>
+        </div>
+        <div class="col-md-4">
+          <label class="form-label">Precio final</label>
+          <input class="form-control fw-bold" [value]="precioFinal.toFixed(2)" disabled>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <button type="submit" class="btn btn-primary me-2">Guardar</button>
+      <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+    </div>
+  </form>
+</div>
+}
+
+<div class="card mb-3">
+  <div class="card-header">Búsqueda</div>
+  <div class="card-body">
+    <label for="tbuscar">Ingrese estado</label>
+    <input #tbuscar type="text" id="tbuscar" class="form-control" (keyup.enter)="buscar(tbuscar.value)">
+  </div>
+  <div class="card-footer">
+    <input type="button" value="Buscar" class="btn btn-primary" (click)="buscar(tbuscar.value)">
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Cotizaciones</div>
+  <div class="card-body">
+    <table class="table table-primary">
+      <thead>
+        <tr><th>Id</th><th>Solicitud</th><th>Fecha</th><th>Costo base</th><th>Margen %</th><th>IGV %</th><th>Precio final</th><th>Estado</th><th>Aprobación del cliente</th><th>Pago</th>@if (verHistorial()) {<th>Eliminado el</th>}@if (puedeEditar) {<th>Acciones</th>}</tr>
+      </thead>
+      <tbody>
+        @for (item of listado(); track item.id) {
+        <tr>
+          <td>{{ item.id }}</td>
+          <td>#{{ item.solicitud.id }}</td>
+          <td>{{ item.fechaGeneracion?.replace('T', ' ').substring(0, 16) }}</td>
+          <td>{{ item.costoBaseTotal }}</td>
+          <td>{{ item.porcentajeMargen }}</td>
+          <td>{{ item.porcentajeIgv }}</td>
+          <td>{{ item.precioFinal }}</td>
+          <td>{{ item.estado }}</td>
+
+          <td>
+            @if (item.clienteAprobador; as cliente) {
+              <div>{{ cliente.razonSocial || (cliente.nombres + ' ' + (cliente.apellidos ?? '')) }}</div>
+              <small>{{ item.fechaAprobacion?.replace('T', ' ').substring(0, 16) }}</small>
+            } @else {
+              <span class="text-muted">Sin confirmación</span>
+            }
+          </td>
+          <td>
+            @if (item.pagoPrueba?.estado === 'PAGADO') {
+              <span class="badge text-bg-success">Pago confirmado</span>
+            } @else if (item.pagoPrueba?.estado === 'RECHAZADO') {
+              <span class="badge text-bg-danger">Rechazado</span>
+            } @else if (item.pagoPrueba?.estado === 'PENDIENTE') {
+              <span class="badge text-bg-warning">Pendiente</span>
+            } @else {
+              <span class="text-muted">—</span>
+            }
+            @if (item.pagoPrueba?.fechaConfirmacion; as fechaPago) {
+              <small class="d-block">{{ fechaPago.replace('T', ' ').substring(0, 16) }}</small>
+            }
+          </td>
+          @if (verHistorial()) {
+          <td>{{ item.fechaEliminacion?.replace('T', ' ').substring(0, 16) }}</td>
+          }
+          @if (puedeEditar) {
+          <td>
+            @if (verHistorial()) {
+            <button type="button" class="btn btn-sm btn-outline-success" (click)="restaurar(item)">Restaurar</button>
+            } @else if (item.estado !== 'APROBADA') {
+            <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="editar(item)">Editar</button>
+            <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminar(item)">Eliminar</button>
+            }
+          </td>
+          }
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

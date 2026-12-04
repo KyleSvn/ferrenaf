@@ -1,0 +1,13 @@
+.registro-page {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #212529;
+  padding: 1.5rem 0;
+}
+
+.registro-card {
+  width: 100%;
+  max-width: 540px;
+}

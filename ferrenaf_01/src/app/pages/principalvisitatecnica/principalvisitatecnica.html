@@ -1,0 +1,164 @@
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h4 class="mb-0">Visitas técnicas
+    @if (verHistorial()) {
+    <span class="badge text-bg-secondary ms-2">Historial de eliminados</span>
+    }
+  </h4>
+  <div>
+    @if (puedeEditar) {
+    <button type="button" class="btn btn-outline-secondary me-2" (click)="alternarHistorial()">
+      {{ verHistorial() ? 'Volver a la lista' : 'Ver historial' }}
+    </button>
+    @if (!verHistorial() && rol === 'ADMIN') {
+    <button type="button" class="btn btn-success" (click)="nuevo()">+ Nueva visita</button>
+    }
+    }
+  </div>
+</div>
+
+@if (mensaje()) {
+<div class="alert alert-success py-2">{{ mensaje() }}</div>
+}
+@if (error()) {
+<div class="alert alert-danger py-2">{{ error() }}</div>
+}
+
+@if (mostrarForm()) {
+<div class="card mb-3 border-success">
+  <div class="card-header">{{ editandoId() === null ? 'Nueva visita técnica' : 'Editar visita técnica' }}</div>
+  <form (ngSubmit)="guardar()">
+    <div class="card-body">
+      <div class="row g-3">
+        <div class="col-md-6">
+          @if (editandoId() === null) {
+            <label class="form-label" for="fsolicitudId">Solicitud con pago confirmado</label>
+            <select id="fsolicitudId" name="fsolicitudId" class="form-select" [(ngModel)]="solicitudId">
+              <option [ngValue]="null">Selecciona una solicitud</option>
+              @for (o of solicitudesAprobadas(); track o.id) {
+                <option [ngValue]="o.id">#{{ o.id }} — {{ o.descripcionServicio }}</option>
+              }
+            </select>
+            @if (solicitudesAprobadas().length === 0) {
+              <div class="form-text">La solicitud aparecerá aquí cuando el cliente apruebe la cotización y confirme el pago.</div>
+            }
+          } @else {
+            <span class="form-label d-block">Solicitud</span>
+            <span>#{{ solicitudId }}</span>
+          }
+        </div>
+        @if (rol !== 'TECNICO') {
+        <div class="col-md-6">
+          <label class="form-label" for="ftecnicoId">Técnico</label>
+          <select id="ftecnicoId" name="ftecnicoId" class="form-select" [(ngModel)]="tecnicoId">
+            <option [ngValue]="null">-- Selecciona --</option>
+            @for (o of tecnicos(); track o.id) {
+            <option [ngValue]="o.id">{{ o.nombres }} {{ o.apellidos }} {{ o.razonSocial }} ({{ o.correo }})</option>
+            }
+          </select>
+        </div>
+        }
+        <div class="col-md-4">
+          <label class="form-label" for="ffecha">Fecha programada</label>
+          <input #campoFecha id="ffecha" name="ffecha" type="date" class="form-control" [attr.min]="hoy()" [(ngModel)]="fecha" [readonly]="rol === 'TECNICO'"
+                 [class.is-invalid]="fechaInvalida()" (input)="revisarFecha(campoFecha)" (change)="revisarFecha(campoFecha)" (blur)="revisarFecha(campoFecha)">
+          @if (fechaInvalida()) {
+          <div class="invalid-feedback d-block">Esa fecha no existe (por ejemplo, 30 de febrero). Corrígela o elige una del calendario.</div>
+          }
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="fhora">Hora programada</label>
+          <input #campoHora id="fhora" name="fhora" type="time" class="form-control" [(ngModel)]="hora" [readonly]="rol === 'TECNICO'"
+                 [class.is-invalid]="horaInvalida()" (input)="revisarHora(campoHora)" (change)="revisarHora(campoHora)" (blur)="revisarHora(campoHora)">
+          @if (horaInvalida()) {
+          <div class="invalid-feedback d-block">Esa hora no es válida.</div>
+          }
+        </div>
+        <div class="col-md-4">
+          <label class="form-label" for="fhoras">Tiempo estimado (horas)</label>
+          <input id="fhoras" name="fhoras" type="number" min="0" step="0.5" class="form-control" [(ngModel)]="horas">
+        </div>
+        <div class="col-12">
+          <label class="form-label" for="fresultado">Resultado de la inspección</label>
+          <textarea id="fresultado" name="fresultado" rows="2" class="form-control" [(ngModel)]="resultado"></textarea>
+        </div>
+        <div class="col-md-6">
+          <label class="form-label" for="festado">Estado</label>
+          <select id="festado" name="festado" class="form-select" [(ngModel)]="estado">
+            <option value="PROGRAMADA">PROGRAMADA</option>
+            @if (editandoId() !== null) {
+              <option value="REALIZADA">REALIZADA</option>
+              @if (rol === 'ADMIN' || estado === 'CANCELADA') {
+                <option value="CANCELADA">CANCELADA</option>
+              }
+            }
+          </select>
+        </div>
+      </div>
+    </div>
+    <div class="card-footer">
+      <button type="submit" class="btn btn-primary me-2">Guardar</button>
+      <button type="button" class="btn btn-secondary" (click)="cancelar()">Cancelar</button>
+    </div>
+  </form>
+</div>
+}
+
+<div class="card mb-3">
+  <div class="card-header">Búsqueda</div>
+  <div class="card-body">
+    <label for="tbuscar">Ingrese estado</label>
+    <input #tbuscar type="text" id="tbuscar" class="form-control" (keyup.enter)="buscar(tbuscar.value)">
+  </div>
+  <div class="card-footer">
+    <input type="button" value="Buscar" class="btn btn-primary" (click)="buscar(tbuscar.value)">
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-header">Visitas técnicas</div>
+  <div class="card-body">
+    <table class="table table-primary">
+      <thead>
+        <tr><th>Id</th><th>Solicitud</th><th>Dirección</th><th>Teléfono</th><th>Mapa</th><th>Técnico</th><th>Fecha</th><th>Hora</th><th>Horas est.</th><th>Estado</th>@if (verHistorial()) {<th>Eliminado el</th>}@if (puedeEditar) {<th>Acciones</th>}</tr>
+      </thead>
+      <tbody>
+        @for (item of listado(); track item.id) {
+        <tr>
+          <td>{{ item.id }}</td>
+          <td>{{ item.solicitud.id }}</td>
+          <td>{{ item.solicitud.direccionServicio }}</td>
+          <td>{{ item.solicitud.telefonoContacto }}</td>
+          <td>@if (item.solicitud.latitud != null && item.solicitud.longitud != null) {<a [href]="'https://www.google.com/maps?q=' + item.solicitud.latitud + ',' + item.solicitud.longitud" target="_blank" rel="noopener">Ver en mapa</a>}</td>
+          <td>{{ item.tecnico.nombres }} {{ item.tecnico.apellidos }}</td>
+          <td>{{ item.fechaProgramada }}</td>
+          <td>{{ item.horaProgramada }}</td>
+          <td>{{ item.tiempoEstimadoHoras }}</td>
+          <td>{{ item.estado }}</td>
+          @if (verHistorial()) {
+          <td>{{ item.fechaEliminacion?.replace('T', ' ').substring(0, 16) }}</td>
+          }
+          @if (puedeEditar) {
+          <td>
+
+            @if (verHistorial()) {
+              @if (rol === 'ADMIN') {
+                <button type="button" class="btn btn-sm btn-outline-success" (click)="restaurar(item)">Restaurar</button>
+              }
+            } @else if (item.estado === 'REALIZADA') {
+              <span class="text-body-secondary">Solo lectura</span>
+            } @else {
+              @if (rol === 'ADMIN' || item.estado === 'PROGRAMADA') {
+                <button type="button" class="btn btn-sm btn-outline-primary me-1" (click)="editar(item)">Editar</button>
+              }
+              @if (rol === 'ADMIN') {
+                <button type="button" class="btn btn-sm btn-outline-danger" (click)="eliminar(item)">Eliminar</button>
+              }
+            }
+          </td>
+          }
+        </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>

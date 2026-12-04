@@ -1,0 +1,97 @@
+/* Barra superior fija con el botón del menú */
+.topbar {
+  position: sticky;
+  top: 0;
+  z-index: 1030;
+  height: 56px;
+  padding-top: 0;
+  padding-bottom: 0;
+}
+
+.btn-menu {
+  font-weight: 600;
+  padding: 0.35rem 0.9rem;
+}
+
+.btn-menu .icono {
+  font-size: 1.25rem;
+  line-height: 1;
+  vertical-align: middle;
+}
+
+/* Menú lateral */
+.sidebar {
+  position: fixed;
+  top: 56px;
+  bottom: 0;
+  left: 0;
+  width: 260px;
+  background: #212529;
+  overflow-y: auto;
+  transform: translateX(-100%);
+  transition: transform 0.25s ease;
+  z-index: 1020;
+}
+
+.sidebar.abierto {
+  transform: translateX(0);
+}
+
+.sidebar-usuario {
+  padding: 1rem 1.25rem;
+  color: #fff;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.menu-separador {
+  margin: 0.6rem 1.25rem;
+  border-top: 1px solid rgba(255, 255, 255, 0.18);
+}
+
+.menu-link {
+  display: block;
+  padding: 0.85rem 1.25rem;
+  font-size: 1.05rem;
+  color: #ced4da;
+  text-decoration: none;
+  border-left: 4px solid transparent;
+}
+
+.menu-link:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.08);
+}
+
+.menu-link.activo {
+  color: #fff;
+  font-weight: 600;
+  background: rgba(255, 255, 255, 0.14);
+  border-left-color: #dc3545;
+}
+
+/* Fondo oscuro detrás del menú (solo en celular y tablet) */
+.backdrop {
+  position: fixed;
+  top: 56px;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  background: rgba(0, 0, 0, 0.5);
+  z-index: 1010;
+}
+
+.contenido {
+  padding: 1rem;
+  transition: margin-left 0.25s ease;
+}
+
+/* En computadora, el contenido se corre para dejar sitio al menú abierto */
+@media (min-width: 992px) {
+  .backdrop {
+    display: none;
+  }
+
+  .contenido.con-menu {
+    margin-left: 260px;
+  }
+}
