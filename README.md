@@ -1,6 +1,6 @@
 # Ferreñaf
 
-Proyecto universitario de gestión de servicios técnicos. El cliente crea una solicitud, revisa y aprueba su cotización y registra un pago local. El administrador programa la visita y el técnico asignado registra recursos, evidencias y el cierre.
+Proyecto universitario de gestión de servicios técnicos. El cliente crea una solicitud, revisa , aprueba su cotización y registra un pago local. El administrador programa la visita y el técnico asignado registra recursos, evidencias y el cierre.
 
 ## Requisitos
 
@@ -32,7 +32,7 @@ Proyecto universitario de gestión de servicios técnicos. El cliente crea una s
 
 5. Abre [Ferreñaf en localhost](http://localhost:4200). Spring Boot escucha en `127.0.0.1:8083`.
 
-Al iniciar con una tabla de usuarios vacía y `FERRENAF_DEMO_PASSWORD` configurada, Spring Boot crea estas tres cuentas con la contraseña que elegiste.
+Al iniciar con una tabla de usuarios vacía y `FERRENAF_DEMO_PASSWORD` configurada, Spring Boot crea estas tres cuentas con la contraseña que se elijan.
 
 | Rol | Correo |
 | --- | --- |
